@@ -48,6 +48,19 @@ Where two items conflict, the one listed first is the desired behavior.
 		- Don't move to a buildx builder of the project's own instead. shcl tried that on 2026-11-02. A cold build of a 2 GB image took 299 s against 266 s on the default builder, and the builder kept a second 3 GB copy of the layers for a week. shcl is going back to the default builder. (JC, me)
 	- Estimated effort: Low
 
+- `install_dev.bash` downloads from the old `t00mietum/tukzedo-linux` repo, which returns 404
+	- ID: 2026112615383079
+	- Type: Bug
+	- Status: Queued
+	- Severity: High
+	- Opened: 20261126-153830
+	- Opened by: t00mietum
+	- Test environment: tukzedo Debian 13 guest t2nsn, `main` at 4cfe62c.
+	- Incorrect behavior: `GITHUB_URL_DOWNLOAD_PREFIX` and `GITHUB_URL_API` still point at `t00mietum/tukzedo-linux`. The repo is in the `tukzedo` org now, so every download fails with 404. `dev` has the same lines.
+	- Expected behavior: The installer downloads from `tukzedo/tukzedo-linux`. The README.md and FAQ.md links that still name `t00mietum/tukzedo-linux` move too.
+	- Reproduced: Yes, 20261126, on t2nsn. A copy with only the org name changed installed fine.
+	- Estimated effort: Low
+
 - Pre-next-cut: Updates to CICD script flags (do next)
 	- ID: 2026101911150100
 	- Type: Enhancement
@@ -64,6 +77,19 @@ Where two items conflict, the one listed first is the desired behavior.
 			- Skips anything requiring an external host.
 		- No flags by default does everything.
 		- The other existing flags can stay.
+
+- `tkz_rebuild-uki` no longer updates or signs `BOOTX64.EFI` on an ESP without shim
+	- ID: 2026112615383080
+	- Type: Bug
+	- Status: Queued
+	- Severity: Avg
+	- Opened: 20261126-153830
+	- Opened by: t00mietum
+	- Test environment: tukzedo Debian 13 guest t2nsn, installed before the shim layout.
+	- Incorrect behavior: The script expects shim at `EFI/BOOT/BOOTX64.EFI`, and signs systemd-boot into `EFI/BOOT/grubx64.efi` beside it. On an older install `BOOTX64.EFI` is systemd-boot itself, so nothing updates it anymore. After a full upgrade, t2nsn still boots the systemd-boot from August.
+	- Expected behavior: The script either moves an older ESP to the shim layout, or keeps signing systemd-boot over `BOOTX64.EFI` when there's no shim. It says which one it did.
+	- Reproduced: Yes, 20261126, on t2nsn after `apt full-upgrade` and a UKI rebuild.
+	- Estimated effort: Avg
 
 - Pre-next-cut: Builds clean up stale artifacts and side effects
 	- ID: 2026101911150102
@@ -278,6 +304,20 @@ Where two items conflict, the one listed first is the desired behavior.
 		- A small `cicd.bash` per the shared CICD rules: remote sync first, shellcheck over every tracked script, the test harnesses, and cleanup.
 		- Lint output rotated into `cicd/artifacts/lint/`, with a `--check` that prints only what's new, and shellcheck pinned in one place.
 		- The watchdog's regression tests are kept outside the repo. They move into `tests/`.
+
+- Shutdown can wait about 8 minutes on anacron
+	- ID: 2026112615383081
+	- Type: Bug
+	- Status: Queued
+	- Severity: Low
+	- Opened: 20261126-153830
+	- Opened by: t00mietum
+	- Test environment: tukzedo Debian 13 guest t2nsn.
+	- Incorrect behavior: The first reboot after an upgrade waited about 8 minutes on `anacron.service`, while a daily job finished.
+	- Expected behavior: Shutdown waits only a short time for anacron jobs, such as through a drop-in with `TimeoutStopSec=30s`.
+	- Reproduced: Once, 20261126, on t2nsn.
+	- Possible cause: Debian's `anacron.service` has no stop timeout that ends the wait.
+	- Estimated effort: Low
 
 - tukzmon in the NixOS edition
 	- ID: 2026102813062962
