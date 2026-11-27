@@ -73,6 +73,8 @@ Where two items conflict, the one listed first is the desired behavior.
 	- Expected behavior: `tkz_rebuild-uki` refuses to build when `46sshd` is in use and any `dracut_ssh_host_*_key` private key is missing, and its check fails when a host key in the initrd matches one in `/etc/ssh/ssh_host_*_key`. An install where this happened gets new initrd host keys and new system host keys, since the old system keys could be read from the ESP. Old UKIs, initrds, ESP backups, and UKI backup archives that have the old keys get deleted.
 	- Reproduced: Yes, 20261126, on t2nsn's ESP and `/boot`. Only the vmTC01 clone is fixed so far.
 	- Estimated effort: Low
+	- Progress log:
+		- 20261127: t2nsn fixed by hand too. New system and initrd host keys, every UKI and initrd rebuilt, and each one checked to have only the initrd key. The `tkz_rebuild-uki` checks are still to do.
 
 - Pre-next-cut: Updates to CICD script flags (do next)
 	- ID: 2026101911150100
@@ -821,6 +823,7 @@ Where two items conflict, the one listed first is the desired behavior.
 	- `tkz_rebuild-uki` signs UKIs and both `grubx64.efi` copies in place. A power loss or a full ESP mid-write leaves shim with nothing to load. `tkz_resign-sdboot` already uses a temp file.
 	- Re-signing an already signed image adds another signature each run. Not reproduced here.
 	- Progress log:
+		- 20261127: Reproduced on t2nsn and vmTC01. Each `tkz_rebuild-uki <kver>` run signs every UKI again, so after 3 runs they had 3, 2 and 1 signatures. Stripped with `sbattach --remove` and signed once by hand.
 		- 20261012: Planned, not coded yet.
 			- One function signs into `<file>.tmp`, verifies it, syncs it and renames it. The same copy goes in `tkz_resign-sdboot`, and a parity test checks the 2 match.
 			- A UKI that verifies isn't signed again. A systemd-boot copy is skipped only if it verifies and its `#### LoaderInfo: systemd-boot <version> ####` string matches the installed one. Otherwise an upgrade would never reach copies that `bootctl update` leaves alone.

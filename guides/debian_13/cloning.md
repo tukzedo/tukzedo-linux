@@ -366,6 +366,8 @@ On a VM host with ZFS, the whole clone can be done from the host itself. The clo
 
 - The first `zpool export` after unmounting can say the pool is busy. A second try a moment later works.
 
+- The clone keeps every snapshot the source had. Those still hold the source's SSH host keys, key files and home data. Once the clone boots, take a fresh snapshot and destroy every one made before the copy.
+
 #### Files in the mounted tree
 
 - The hostname is in `/etc/hostname`, `/etc/hosts`, and `/etc/mailname`. Grep `/etc` for the old name too. On one install it was in exim4's `update-exim4.conf.conf` and in `/etc/dwww/dwww.conf`, and dwww also has it in debconf and in the ucf cache.
@@ -506,6 +508,10 @@ On a VM host with ZFS, the whole clone can be done from the host itself. The clo
 - Inside: `hostname`, `hostid`, `zpool status`, `lsblk -o NAME,UUID,PARTUUID,PARTLABEL,LABEL`, `mokutil --sb-state`, and `modinfo -F signer zfs`. Each keyslot opens with `cryptsetup open --test-passphrase --key-slot <n>`.
 
 - Detach the stick and boot once more. The passphrase prompt should come up.
+
+- The clone also gets whatever the source missed from a later `creation.md`. An install older than 2026-10 may lack the ZFS mount generator, `tkz-zfs-mount-audit.service`, and `nfs` in `omit_dracutmodules`. Run `tkz_zfs-mount --audit-all --dry-run` to see what's hidden under its mountpoints.
+
+- Check that `zfs-auto-snapshot` still makes snapshots: `journalctl -t zfs-auto-snap`. One install had a hand-edited date format with `[` in it, which ZFS rejects, so cron had made none for 8 months.
 
 #### Test both disks in one system
 
