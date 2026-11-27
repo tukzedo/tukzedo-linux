@@ -61,6 +61,19 @@ Where two items conflict, the one listed first is the desired behavior.
 	- Reproduced: Yes, 20261126, on t2nsn. A copy with only the org name changed installed fine.
 	- Estimated effort: Low
 
+- The UKI has the system's SSH host private keys when the initrd's own host keys exist only as `.pub` files
+	- ID: 2026112616374532
+	- Type: Bug
+	- Status: Queued
+	- Severity: High
+	- Opened: 20261126-163745
+	- Opened by: t00mietum
+	- Test environment: tukzedo Debian 13 guest t2nsn, and its clone vmTC01.
+	- Incorrect behavior: t2nsn has `/etc/ssh/dracut_ssh_host_ed25519_key.pub` and `/etc/ssh/dracut_ssh_host_rsa_key.pub`, but not their private halves. The `46sshd` dracut module's `module-setup.sh` looks for `/etc/ssh/dracut_ssh_host_*_key`, doesn't find any, and falls back to the system's `/etc/ssh/ssh_host_*_key`. So the system's real SSH host private keys are in every UKI on the unencrypted ESP, and in every `/boot/initrd.img-*`. creation.md says they must never be there. `tkz_rebuild-uki` didn't catch it, since its `ssh_host` check passes on any host key in the initrd.
+	- Expected behavior: `tkz_rebuild-uki` refuses to build when `46sshd` is in use and any `dracut_ssh_host_*_key` private key is missing, and its check fails when a host key in the initrd matches one in `/etc/ssh/ssh_host_*_key`. An install where this happened gets new initrd host keys and new system host keys, since the old system keys could be read from the ESP. Old UKIs, initrds, ESP backups, and UKI backup archives that have the old keys get deleted.
+	- Reproduced: Yes, 20261126, on t2nsn's ESP and `/boot`. Only the vmTC01 clone is fixed so far.
+	- Estimated effort: Low
+
 - Pre-next-cut: Updates to CICD script flags (do next)
 	- ID: 2026101911150100
 	- Type: Enhancement
